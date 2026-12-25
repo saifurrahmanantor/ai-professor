@@ -1,0 +1,8 @@
+node_modules
+.next*
+dist-preview
+.env*
+e2e
+src/test
+scripts
+*.tsbuildinfo

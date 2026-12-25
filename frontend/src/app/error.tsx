@@ -1,0 +1,2 @@
+'use client';
+export default function Failed({ reset }: { error: Error; reset: () => void }) { return <div role="alert" className="glass p-10 text-center"><h1 className="text-[28px]">Something went wrong on this page</h1><p className="mt-2 text-muted">Your work is saved on this device.</p><button type="button" onClick={reset} className="mt-5 h-11 rounded-full bg-primary px-6 font-medium text-on-primary">Try again</button></div>; }

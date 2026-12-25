@@ -1,0 +1,26 @@
+# The whole app on one machine: docker compose up --build, then open http://localhost:3000
+# Put your keys in a file named .env beside this one. Accounts need the Clerk values; everything else runs without them.
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_HOST_AUTH_METHOD: trust, POSTGRES_DB: professor }
+    volumes: [ "data:/var/lib/postgresql/data", "./supabase/migrations:/docker-entrypoint-initdb.d:ro" ]
+    healthcheck: { test: [ "CMD-SHELL", "pg_isready -U postgres -d professor" ], interval: 3s, retries: 20 }
+  api:
+    build: ./backend
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6.2-sol}
+      CLERK_ISSUER: ${CLERK_ISSUER:-}
+      DATABASE_URL: postgresql://postgres@db:5432/professor
+      ALLOWED_ORIGINS: http://localhost:3000
+    ports: [ "127.0.0.1:8000:8000" ]
+    depends_on: { db: { condition: service_healthy } }
+  web:
+    build:
+      context: ./frontend
+      args: { NEXT_PUBLIC_API_URL: "http://localhost:8000", NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}" }
+    environment: { CLERK_SECRET_KEY: "${CLERK_SECRET_KEY:-}" }
+    ports: [ "127.0.0.1:3000:3000" ]
+    depends_on: [ api ]
+volumes: { data: {} }
