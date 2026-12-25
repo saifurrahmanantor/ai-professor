@@ -19,9 +19,32 @@ let onLocalChange: () => void = () => {};
 
 function changed(kind: Kind) { lists.delete(kind); listeners.forEach((f) => f()); }
 
+/**
+ * A browser drops an IndexedDB write that is still under way when the page closes, so each change is
+ * also noted in localStorage, which is instant, until IndexedDB confirms it. load() picks up what is left.
+ */
+const notePrefix = (name: string) => `ai-professor-pending/${name}/`;
 function save(it: Item) {
-  if (idb) set(key(it.kind, it.id), it, idb).catch(() => { broken = true; });
+  if (idb) {
+    const k = key(it.kind, it.id), note = notePrefix(space) + k, text = JSON.stringify(it);
+    try { if (text.length < 200_000) localStorage.setItem(note, text); } catch { /* full or blocked: IndexedDB still has it */ }
+    set(k, it, idb).then(() => { try { if (localStorage.getItem(note) === text) localStorage.removeItem(note); } catch { /* nothing noted */ } }, () => { broken = true; });
+  }
   try { channel?.postMessage(it); } catch { /* another tab will read it from disk */ }
+}
+
+function notes(name: string): string[] { try { return Object.keys(localStorage).filter((k) => k.startsWith(notePrefix(name))); } catch { return []; } }
+/** One person's stored rows, with changes that a closing page left unfinished. */
+async function load(name: string, db: UseStore): Promise<[IDBValidKey, unknown][]> {
+  const rows = new Map(await entries(db));
+  for (const note of notes(name)) {
+    try {
+      const k = note.slice(notePrefix(name).length), it = JSON.parse(localStorage.getItem(note)!) as Item, old = rows.get(k) as Item | undefined;
+      if (!old || old.updatedAt < it.updatedAt) { await set(k, it, db); rows.set(k, it); }
+      localStorage.removeItem(note);
+    } catch { /* unreadable note, or another tab finished it first */ }
+  }
+  return [...rows];
 }
 
 /** Open one person's data. The space is their user id, or "guest". */
@@ -31,7 +54,7 @@ export async function openSpace(name: string): Promise<void> {
   channel?.close(); channel = null;
   listeners.forEach((f) => f());
   let db: UseStore | null = null, rows: [IDBValidKey, unknown][] = [];
-  try { db = createStore(`ai-professor-${name}`, 'items'); rows = await entries(db); } catch { broken = true; db = null; }
+  try { db = createStore(`ai-professor-${name}`, 'items'); rows = await load(name, db); } catch { broken = true; db = null; }
   if (space !== name) return;
   idb = db;
   for (const [k, v] of rows) if (String(k).includes('/')) items.set(String(k), v as Item);
@@ -109,7 +132,7 @@ export const setMeta = async (k: string, v: unknown): Promise<void> => { if (idb
 /** Move what someone made before signing in into their account's space. */
 export async function adoptGuest(): Promise<number> {
   let guest: UseStore, rows: [IDBValidKey, unknown][];
-  try { guest = createStore('ai-professor-guest', 'items'); rows = (await entries(guest)).filter(([k]) => String(k).includes('/')); } catch { return 0; }
+  try { guest = createStore('ai-professor-guest', 'items'); rows = (await load('guest', guest)).filter(([k]) => String(k).includes('/')); } catch { return 0; }
   const live = rows.map(([, v]) => v as Item).filter((i) => !i.deleted && !items.has(key(i.kind, i.id)));
   for (const it of live) { const c = { ...it, dirty: true }; items.set(key(c.kind, c.id), c); }
   if (idb && live.length) await setMany(live.map((i) => [key(i.kind, i.id), { ...i, dirty: true }]), idb);
@@ -120,6 +143,7 @@ export async function adoptGuest(): Promise<number> {
 /** Forget everything on this device. */
 export async function wipeSpace(): Promise<void> {
   const db = idb;
+  notes(space).forEach((k) => localStorage.removeItem(k));
   items.clear(); lists.clear(); listeners.forEach((f) => f());
   if (db) await delMany((await entries(db)).map(([k]) => k), db);
 }

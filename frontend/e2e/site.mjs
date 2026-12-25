@@ -23,6 +23,9 @@ async function visit(name, options, bangla) {
     await p.goto(`${base}#visualize`); await p.locator('.js-plotly-plot .main-svg').first().waitFor();
     await p.goto(`${base}#library`); await p.setInputFiles('input[accept*="pdf"]', { name: 'Notes.pdf', mimeType: 'application/pdf', buffer: pdf }); await p.waitForURL(/#library-/); await button('Select text').click(); await p.getByText('Limits and derivatives').first().waitFor();
     await p.goto(`${base}#flashcards`); await button('Write my own').click(); await button('Edit cards').click(); await p.getByLabel('Front', { exact: true }).fill('$1+1$?'); await p.getByLabel('Back of the card').fill('2'); await button('Add the card').click(); await button('Study').click(); await button('Show the answer').click();
+    // A change that a closing page left unfinished is picked up next time.
+    await p.evaluate(() => localStorage.setItem('ai-professor-pending/guest/note/left', JSON.stringify({ kind: 'note', id: 'left', data: { title: 'Left unfinished', body: 'x', createdAt: 1 }, updatedAt: Date.now() })));
+    await p.goto(`${base}#notes`); await p.reload(); await p.getByText('Left unfinished').first().waitFor(); if (await p.evaluate(() => Object.keys(localStorage).some((k) => k.includes('pending')))) throw new Error('The note of an unfinished change stayed');
     // It must open again without a network, with the student's work still there.
     await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.locator('main h1').first().waitFor(); await p.waitForTimeout(800);
     await c.setOffline(true); await p.goto(`${base}#flashcards`); await p.reload(); await p.getByText('My cards').first().waitFor(); await c.setOffline(false);
