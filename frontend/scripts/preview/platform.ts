@@ -16,6 +16,7 @@ const later = <T,>(p: Promise<T>, ms: number): Promise<T | null> => Promise.race
 const use = async (n: string): Promise<any> => { try { return (await (window as any).claude?.use(n)) ?? null; } catch { return null; } };
 
 export const isPreview = true;
+export const serviceWorker = '';
 export const setUpPlatform = (): void => {};
 export const pdfWorkerUrl = (): string => new URL('pdf.worker.js', document.baseURI).href;
 export const setTokenSource = (): void => {};

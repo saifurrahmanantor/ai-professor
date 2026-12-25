@@ -2,6 +2,8 @@
 
 A study app with a personal professor for university subjects, in English and Bangla.
 
+**Live site:** https://saifurrahmanantor.github.io/ai-professor/ . It runs without a server, so the interactive figures, flashcards, notes, planner and progress work there, and the AI professor is off.
+
 | Area | What it does |
 |---|---|
 | Professor | Conversation at four levels, from beginner to research. Reads photos, draws interactive figures inside answers and remembers what helps the student. |
@@ -64,6 +66,10 @@ Type keys only into the hosts' own settings pages. Never put them in chat, code 
 
 `backend/.env.example` lists all settings. `AI_PER_MINUTE`, `AI_PER_DAY` and `AI_PER_DAY_TOTAL` cap use. The per-minute count is kept in memory for each server process. Without a database the daily counts are too, and they start again when the server restarts.
 
+### The free site on GitHub Pages
+
+Each push to `main` runs `.github/workflows/pages.yml`, which builds `npm run site:bundle` and publishes it. It has no accounts, and all work stays on the visitor's device. To switch the professor on there, host the backend, add `https://<you>.github.io` to its `ALLOWED_ORIGINS`, leave `REQUIRE_AUTH=false`, and set the repository variable `NEXT_PUBLIC_API_URL`. Anyone can then use your OpenAI credit within the daily caps, so set them low.
+
 ## Tests
 
 ```bash
@@ -74,7 +80,7 @@ cd frontend && TEST_DATABASE_URL=postgresql://… npm run e2e
 
 The database must be an empty scratch one, since the tests wipe it. The end-to-end run drives the production build in a real browser at phone and desktop sizes, with a stand-in for OpenAI and Clerk (`backend/tests/stub.py`).
 
-`npm run preview:bundle` builds a static version for a claude.ai page, where Claude answers instead of OpenAI (`frontend/scripts/preview/`).
+`node e2e/site.mjs` tests the GitHub Pages build after `npm run site:bundle`. `npm run preview:bundle` builds a static version for a claude.ai page, where Claude answers instead of OpenAI (`frontend/scripts/preview/`).
 
 ## Extend it
 

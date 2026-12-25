@@ -1,6 +1,6 @@
 node_modules/
 .next*/
-dist-preview/
+dist-*/
 *.tsbuildinfo
 .env
 .env.*

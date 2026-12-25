@@ -7,7 +7,7 @@ import { AccountButton, useWho } from '@/lib/auth';
 import { uploadTexts } from '@/lib/docs';
 import { useT } from '@/lib/i18n';
 import { Link, usePath } from '@/lib/nav';
-import { isPreview, remote, setUpPlatform } from '@/lib/platform';
+import { isPreview, remote, serviceWorker, setUpPlatform } from '@/lib/platform';
 import { profile, saveProfile, useProfile } from '@/lib/profile';
 import { startReminders } from '@/lib/reminders';
 import { startServer, useServer } from '@/lib/server';
@@ -42,7 +42,7 @@ function SyncMark() {
 /** Opens the right person's data and keeps the background jobs running. */
 function useBoot() {
   const who = useWho();
-  useEffect(() => { setUpPlatform(); startServer(); if (!isPreview && process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {}); return trackTime(); }, []);
+  useEffect(() => { setUpPlatform(); startServer(); if (serviceWorker && process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) navigator.serviceWorker.register(serviceWorker).catch(() => {}); return trackTime(); }, []);
   useEffect(() => {
     if (!who.ready) return;
     let stop: (() => void) | undefined, on = true;

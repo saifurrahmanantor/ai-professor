@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "node e2e/run.mjs",
-    "preview:bundle": "node scripts/build-preview.mjs"
+    "preview:bundle": "node scripts/build-static.mjs preview",
+    "site:bundle": "node scripts/build-static.mjs site"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.15.3",

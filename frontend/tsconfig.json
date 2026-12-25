@@ -33,10 +33,12 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "scripts/preview/**/*",
+    "scripts/site/**/*",
     ".next/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
-    "dist-preview"
+    "dist-preview",
+    "dist-site"
   ]
 }

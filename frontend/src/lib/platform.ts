@@ -11,7 +11,9 @@ export interface AIOptions { signal?: AbortSignal; onText: (full: string) => voi
 export interface Health { ai: boolean; accounts: boolean; ai_needs_sign_in: boolean }
 
 const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') ?? '';
-export const isPreview = false;
+export const isPreview: boolean = false;
+/** Address of the offline helper, or empty where there is none. */
+export const serviceWorker: string = '/sw.js';
 /** Hook for platforms that need work at start. */
 export const setUpPlatform = (): void => {};
 export const pdfWorkerUrl = (): string => new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
