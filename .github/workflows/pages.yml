@@ -23,3 +23,15 @@ jobs:
         with: { path: frontend/dist-site }
       - id: deploy
         uses: actions/deploy-pages@v5
+  check:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci && npx playwright install --with-deps chromium
+      # Opens the live address, so a broken publish shows up here.
+      - run: node e2e/site.mjs https://saifurrahmanantor.github.io/ai-professor/
