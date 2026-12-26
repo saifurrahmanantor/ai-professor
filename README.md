@@ -2,7 +2,7 @@
 
 A study app with a personal professor for university subjects, in English and Bangla.
 
-**Live site:** https://saifurrahmanantor.github.io/ai-professor/ . It runs without a server, so the interactive figures, flashcards, notes, planner and progress work there, and the AI professor is off.
+**Live site:** https://saifurrahmanantor.github.io/ai-professor/ . It runs without a server: the interactive figures, flashcards, notes, planner and progress work there, and the AI professor answers free once you paste your own free Google Gemini key in Settings.
 
 | Area | What it does |
 |---|---|
@@ -68,7 +68,11 @@ Type keys only into the hosts' own settings pages. Never put them in chat, code 
 
 ### The free site on GitHub Pages
 
-Each push to `main` runs `.github/workflows/pages.yml`, which builds `npm run site:bundle` and publishes it. It has no accounts, and all work stays on the visitor's device. To switch the professor on there, host the backend, add `https://<you>.github.io` to its `ALLOWED_ORIGINS`, leave `REQUIRE_AUTH=false`, and set the repository variable `NEXT_PUBLIC_API_URL`. Anyone can then use your OpenAI credit within the daily caps, so set them low.
+Each push to `main` runs `.github/workflows/pages.yml`, which builds `npm run site:bundle` and publishes it. It has no accounts, and all work stays on the visitor's device.
+
+**The professor there is free, with no server and no cost.** Each visitor pastes their own free Google Gemini API key in **Settings → Free AI professor (Gemini)** (get one at https://aistudio.google.com/apikey, no card needed). The key is stored only in that browser's localStorage, is sent only to Google, and is never in the code or this repository. Answers come from the `gemini-flash-latest` model on the free tier, with the same prompts as the backend (`frontend/src/lib/prompt.ts`; `frontend/src/lib/prompts.json` is a copy of `backend/app/prompts.json`, and the prompt test fails if they drift). The free tier has per-minute and daily limits, and Google may use free-tier questions to improve its products.
+
+Alternatively, host the backend, add `https://<you>.github.io` to its `ALLOWED_ORIGINS`, leave `REQUIRE_AUTH=false`, and set the repository variable `NEXT_PUBLIC_API_URL`. Anyone can then use your OpenAI credit within the daily caps, so set them low.
 
 ## Tests
 

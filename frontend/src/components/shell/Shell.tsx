@@ -77,7 +77,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="flex-1">
         <header className="flex h-14 items-center justify-between px-4 lg:hidden"><Link href="/" className="flex items-center gap-2 text-[19px] font-bold"><span className="grid size-8 place-items-center rounded-xl bg-primary text-on-primary"><GraduationCap size={18} /></span>AI Professor</Link><div className="flex items-center"><SyncMark />{tools}<AccountButton label={t('Sign in')} /></div></header>
         <main id="content" className="px-4 pb-28 lg:px-0 lg:pb-8 lg:pt-5">
-          {server.state === 'off' && !isPreview && <p className="glass mb-4 px-4 py-3">{t('The AI is not connected yet, so the professor cannot answer. Figures, flashcards, notes, the planner and progress work without it.')}</p>}
+          {server.state === 'off' && !isPreview && <p className="glass mb-4 px-4 py-3">{t('The AI is not connected yet, so the professor cannot answer. Figures, flashcards, notes, the planner and progress work without it.')} <Link href="/settings" className="font-medium text-primary underline">{t('Connect a free Gemini key in Settings')}</Link></p>}
           {ready ? <m.div key={path} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: 'easeOut' }}>{children}</m.div> : <div className="grid h-[60dvh] place-items-center"><BookOpen className="animate-pulse text-primary" size={34} aria-label={t('Loading')} /></div>}
         </main>
       </div>

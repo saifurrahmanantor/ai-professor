@@ -3,6 +3,7 @@
  * Everything that depends on where the app runs: the AI, files, speech, accounts.
  * The preview bundle replaces this file with scripts/preview/platform.ts.
  */
+import { hasGeminiKey, sendToGemini } from './gemini';
 import type { Remote } from './sync';
 import { speechParts } from './speakable';
 
@@ -38,11 +39,13 @@ export async function api(path: string, init: RequestInit = {}): Promise<Respons
   return r;
 }
 export async function health(): Promise<Health | null> {
-  if (!API) return null;
+  if (!API) return hasGeminiKey() ? { ai: true, accounts: false, ai_needs_sign_in: false } : null;
   try { const r = await fetch(`${API}/health`, { signal: AbortSignal.timeout(8000) }); return r.ok ? await r.json() : null; } catch { return null; }
 }
 
 export async function sendToAI(body: AIBody, o: AIOptions): Promise<{ text: string; cut: boolean }> {
+  // No backend (the free GitHub Pages site): the student's own free Gemini key answers.
+  if (!API) return sendToGemini(body, o);
   const res = await api('/api/ai', { method: 'POST', body: JSON.stringify(body), signal: o.signal });
   const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
   let buf = '', text = '', end = '';
